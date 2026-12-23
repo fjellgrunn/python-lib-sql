@@ -164,3 +164,31 @@ def test_sql_numeric_reencoding_preserves_guards(spelling):
         db.execute("UPDATE fjell_items SET body=?", (body,))
         store.remove(ENTRY)
         assert store.get(ENTRY.key) is None
+
+
+@pytest.mark.parametrize("operation", ["replace", "remove"])
+def test_commit_between_read_and_write_cannot_lose_change(tmp_path, operation):
+    """A second connection commits after the logical comparison, before the statement."""
+    db = tmp_path / "between.db"
+    winner = ENTRY.with_fields(category="committed elsewhere")
+    with (
+        closing(sqlite3.connect(db, isolation_level=None)) as first,
+        closing(sqlite3.connect(db, isolation_level=None)) as second,
+    ):
+        other = SqlStore(second)
+
+        class Interleaved(SqlStore):
+            def _match(self, expected):
+                predicate = super()._match(expected)
+                other.replace(expected, winner)
+                return predicate
+
+        writer = Interleaved(first)
+        writer.initialize()
+        writer.create(ENTRY)
+        with pytest.raises(Conflict):
+            if operation == "replace":
+                writer.replace(ENTRY, ENTRY.with_fields(category="stale"))
+            else:
+                writer.remove(ENTRY)
+        assert other.get(ENTRY.key) == writer.get(ENTRY.key) == winner
