@@ -1,4 +1,10 @@
+[![Fjell SQL · Python. PostgreSQL and SQLite.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/python-lib-sql.jpg)](https://getfjell.com/lib-sequelize.html?language=python)
+
+[Field guide](https://getfjell.com/lib-sequelize.html?language=python) · [Diagram](https://getfjell.com/diagrams.html?language=python#flow-lib-sequelize) · [Connections](https://getfjell.com/architecture.html?language=python#part-lib-sequelize) · [Playbook](https://github.com/fjellgrunn/python-lib-sql/blob/f3514bd8d2bae6df3c2cd7302bc0349d8c1404b3/docs/playbooks.md) · [For agents](https://getfjell.com/agents.html)
+
 # Fjell lib-sql for Python
+
+> Keep a relational source of truth. Try the same local ID under two parents and check containment again after a transaction rolls back.
 
 **Source preview · Python 3.11+ · Apache-2.0**
 
